@@ -156,7 +156,7 @@
 
     <div class="count-line" id="countLine"></div>
     <div id="listHost"></div>
-    <div class="lib-foot">Preaching App · v9 · Updated Nov 12, 2026 · <button type="button" class="lib-update" id="updateCheck">Check for updates</button></div>
+    <div class="lib-foot">Preaching App · v10 · Updated Nov 14, 2026 · <button type="button" class="lib-update" id="updateCheck">Check for updates</button></div>
   </div>
 </section>
 
@@ -529,8 +529,10 @@ $("backBtn").addEventListener("click",closeReader);
 $("fontUp").addEventListener("click",()=>{settings.fontSize=Math.min(40,settings.fontSize+2);saveSettings();$("readerBody").style.fontSize=settings.fontSize+"px";progressRequest()});
 $("fontDown").addEventListener("click",()=>{settings.fontSize=Math.max(14,settings.fontSize-2);saveSettings();$("readerBody").style.fontSize=settings.fontSize+"px";progressRequest()});
 $("fsBtnLib").addEventListener("click",goFullscreen);
-$("updateCheck").addEventListener("click",()=>{ const u=new URL(location.href);
-  if(u.searchParams.get("v")!=="9"){ u.searchParams.set("v","9"); location.replace(u.toString()); }
+$("updateCheck").addEventListener("click",()=>{ 
+  if("serviceWorker" in navigator){ navigator.serviceWorker.getRegistration().then(r=>{ if(r) r.update().catch(()=>{}); }).catch(()=>{}); }
+  const u=new URL(location.href);
+  if(u.searchParams.get("v")!=="10"){ u.searchParams.set("v","10"); location.replace(u.toString()); }
   else location.reload(); });
 $("fsBtnReader").addEventListener("click",goFullscreen);
 $("importBtn").addEventListener("click",showImport);
@@ -554,6 +556,7 @@ function populateFilters(){
   fillSelect(els.scripture,uniq(s=>s.scripture),"Scripture: All");
   fillSelect(els.year,uniq(s=>s.year||(s.date||"").slice(0,4)).sort().reverse(),"Date: All years");
 }
+if("serviceWorker" in navigator){ window.addEventListener("load",()=>{ try{ navigator.serviceWorker.register("sw.js").catch(()=>{}); }catch(e){} }); }
 (async function init(){
   await DB.open();
   IMPORTS=await DB.all("imports").catch(()=>[]);
